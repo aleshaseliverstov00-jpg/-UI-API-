@@ -52,3 +52,4 @@ def api_session():
         "Content-Type": "application/json"
     })
     return session
+    

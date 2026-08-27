@@ -35,3 +35,4 @@ class SearchResultsPage:
             EC.presence_of_all_elements_located(self.movie_titles)
         )
         return [el.text for el in titles]
+        

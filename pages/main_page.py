@@ -45,3 +45,4 @@ class MainPage:
         WebDriverWait(self.driver, TIMEOUT).until(
             EC.presence_of_element_located((By.CLASS_NAME, "search_results"))
         )
+        

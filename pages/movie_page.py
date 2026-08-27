@@ -40,3 +40,4 @@ class MoviePage:
         return WebDriverWait(self.driver, TIMEOUT).until(
             EC.presence_of_element_located(self.movie_description)
         ).text
+        

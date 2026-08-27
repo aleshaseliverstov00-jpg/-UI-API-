@@ -62,3 +62,4 @@ class TestMovieAPI:
         assert response.status_code in [400, 404]
         data = response.json()
         assert "message" in data
+        

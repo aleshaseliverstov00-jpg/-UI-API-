@@ -68,3 +68,4 @@ class TestSearch:
         for movie in movies[:5]:
             title = movie.find_element(By.CSS_SELECTOR, ".name a").text
             assert title is not None and len(title) > 0, "Название фильма отсутствует"
+            
