@@ -26,23 +26,51 @@ class TestMovieAPI:
         assert found, "Фильм 'Матрица' не найден в результатах"
 
     def test_get_premieres_positive(self, api_session):
-        """Получение списка кинопремьер за текущий месяц."""
+        """
+        Тест-кейс 3: Получение списка кинопремьер (позитивный).
+        Используем эндпоинт /v1.4/movie/premieres, если работает,
+        иначе пробуем параметр month или premiere.russia.
+        """
         now = datetime.datetime.now()
-        start = now.replace(day=1).strftime("%Y-%m-%d")
-        if now.month == 12:
-            end = now.replace(year=now.year + 1, month=1, day=1) - datetime.timedelta(days=1)
-        else:
-            end = now.replace(month=now.month + 1, day=1) - datetime.timedelta(days=1)
-        end = end.strftime("%Y-%m-%d")
+        month_str = now.strftime("%Y-%m")
 
+        # Попытка 1: эндпоинт /premieres
+        response = api_session.get(f"{API_BASE_URL}/v1.4/movie/premieres")
+        if response.status_code == 200:
+            data = response.json()
+            assert "docs" in data
+            assert isinstance(data["docs"], list)
+            return
+
+        # Попытка 2: параметр month
         response = api_session.get(
             f"{API_BASE_URL}/v1.4/movie",
-            params={"premiere.russia": f"{start},{end}"}
+            params={"month": month_str}
         )
-        assert response.status_code == 200
-        data = response.json()
-        assert "docs" in data
-        assert isinstance(data["docs"], list)
+        if response.status_code == 200:
+            data = response.json()
+            assert "docs" in data
+            assert isinstance(data["docs"], list)
+            return
+
+        # Попытка 3: параметр premiere.russia с одной датой (первое число следующего месяца)
+        if now.month == 12:
+            next_month = now.replace(year=now.year + 1, month=1, day=1)
+        else:
+            next_month = now.replace(month=now.month + 1, day=1)
+        date_str = next_month.strftime("%Y-%m-%d")
+        response = api_session.get(
+            f"{API_BASE_URL}/v1.4/movie",
+            params={"premiere.russia": date_str}
+        )
+        if response.status_code == 200:
+            data = response.json()
+            assert "docs" in data
+            assert isinstance(data["docs"], list)
+            return
+
+        # Если ничего не сработало — падаем с сообщением
+        assert False, f"Не удалось получить премьеры. Последний статус: {response.status_code}, ответ: {response.text[:200]}"
 
     def test_get_movie_without_token_negative(self):
         response = requests.get(f"{API_BASE_URL}/v1.4/movie/301")

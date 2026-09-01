@@ -1,5 +1,6 @@
 # ui_tests/test_search.py
 import pytest
+from selenium.webdriver.common.by import By
 from pages.main_page import MainPage
 from pages.search_results_page import SearchResultsPage
 from pages.movie_page import MoviePage
@@ -52,7 +53,7 @@ class TestSearch:
 
     def test_presence_of_premiere_section(self, driver):
         main_page = MainPage(driver)
-        movies = main_page.get_premiere_movies()  # теперь метод на странице
+        movies = main_page.get_premiere_movies()
         assert len(movies) > 0, "Список премьер пуст или не загрузился"
         for movie in movies[:5]:
             title = movie.find_element(By.CSS_SELECTOR, ".name a").text

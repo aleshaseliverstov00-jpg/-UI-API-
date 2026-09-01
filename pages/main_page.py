@@ -9,31 +9,30 @@ class MainPage:
         self.driver = driver
         self.url = UI_BASE_URL
 
-        # Актуальные локаторы (август 2026)
-        self.search_input = (By.CSS_SELECTOR, "input[name='q']")
-        self.search_button = (By.CSS_SELECTOR, "button[type='submit']")
-
     def open(self):
         self.driver.get(self.url)
+        WebDriverWait(self.driver, TIMEOUT).until(
+            EC.presence_of_element_located((By.TAG_NAME, "body"))
+        )
 
     def search_by_keyword(self, keyword: str):
-        search_field = WebDriverWait(self.driver, TIMEOUT).until(
-            EC.presence_of_element_located(self.search_input)
+        search_field = WebDriverWait(self.driver, 10).until(
+            EC.presence_of_element_located((By.NAME, "text"))
         )
         search_field.clear()
         search_field.send_keys(keyword)
-
-        search_btn = WebDriverWait(self.driver, TIMEOUT).until(
-            EC.element_to_be_clickable(self.search_button)
-        )
-        search_btn.click()
+        search_field.submit()
 
         WebDriverWait(self.driver, TIMEOUT).until(
-            EC.presence_of_element_located((By.CSS_SELECTOR, ".search_results"))
+            EC.url_contains("/search/")
+        )
+        WebDriverWait(self.driver, TIMEOUT).until(
+            EC.presence_of_element_located((By.XPATH, "//a[contains(@href, '/film/')]"))
         )
 
     def get_premiere_movies(self):
         self.driver.get(UI_BASE_URL + "/premiere/")
-        return WebDriverWait(self.driver, TIMEOUT).until(
-            EC.presence_of_all_elements_located((By.CSS_SELECTOR, ".premiere_items .item"))
+        WebDriverWait(self.driver, TIMEOUT).until(
+            EC.presence_of_element_located((By.XPATH, "//a[contains(@href, '/film/')]"))
         )
+        return self.driver.find_elements(By.XPATH, "//a[contains(@href, '/film/')]")
